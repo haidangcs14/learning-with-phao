@@ -1,5 +1,3 @@
-import { AuthForm } from "@/components/auth-form";
-
 export default function RegisterPage() {
-  return <AuthForm mode="register" />;
+  return null; // drawn by the shared layout (components/auth/auth-stage.tsx)
 }

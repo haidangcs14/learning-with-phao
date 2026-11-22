@@ -6,6 +6,19 @@ import { useLang, type Lang } from "@/store/lang-store";
  * To add a string: wrap it with t("...") and add "vi text": "en text" here. Use {name} placeholders.
  */
 const EN: Record<string, string> = {
+  "Tham gia cùng chúng tôi": "Join with us",
+  "Chào mừng trở lại": "Welcome back",
+  "Học từ vựng, ngữ pháp và bốn kỹ năng nghe, nói, đọc, viết mỗi ngày. Tạo tài khoản để lưu tiến độ, nhận XP và lên cấp cùng bạn bè.": "Learn vocabulary, grammar and the four skills every day. Create an account to save your progress, earn XP and level up with friends.",
+  "Đăng nhập để tiếp tục chuỗi ngày học, ôn lại flashcard và theo dõi vị trí của bạn trên bảng xếp hạng.": "Sign in to keep your study streak going, review your flashcards and see where you stand on the leaderboard.",
+  "Hoặc tiếp tục với": "Or continue with",
+  "Tiếp tục với {name}": "Continue with {name}",
+  "Vui lòng nhập mật khẩu.": "Please enter your password.",
+  "Mật khẩu cần ít nhất 8 ký tự.": "The password needs at least 8 characters.",
+  "Mật khẩu cần ít nhất 1 chữ cái.": "The password needs at least 1 letter.",
+  "Mật khẩu cần ít nhất 1 chữ số.": "The password needs at least 1 digit.",
+  "Tên người dùng gồm 3-30 ký tự (chữ, số, _).": "The username has 3-30 characters (letters, digits, _).",
+  "Vui lòng nhập email hợp lệ.": "Please enter a valid email.",
+  "Mật khẩu nhập lại chưa khớp.": "The passwords do not match.",
   "Bạn đang có chuỗi {n} ngày! 🔥 Hãy giữ lửa nhé!": "You're on a {n}-day streak! 🔥 Keep it burning!",
   "Đã bắt đầu chuỗi mới! Hãy quay lại vào ngày mai nhé 🔥": "A new streak has begun! Come back tomorrow 🔥",
   "Học vài từ hôm nay để bắt đầu chuỗi mới nhé!": "Learn a few words today to start a new streak!",

@@ -1,5 +1,3 @@
-import { AuthForm } from "@/components/auth-form";
-
 export default function LoginPage() {
-  return <AuthForm mode="login" />;
+  return null; // drawn by the shared layout (components/auth/auth-stage.tsx)
 }
