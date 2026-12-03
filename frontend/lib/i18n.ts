@@ -6,6 +6,20 @@ import { useLang, type Lang } from "@/store/lang-store";
  * To add a string: wrap it with t("...") and add "vi text": "en text" here. Use {name} placeholders.
  */
 const EN: Record<string, string> = {
+  "Top 3": "Top 3",
+  "Bạn đang làm tốt hơn {n}% học viên khác": "You are doing better than {n}% of other learners",
+  "Học và kiếm XP để có tên trên bảng xếp hạng nhé!": "Study and earn XP to get on the leaderboard!",
+  "Bạn là người đầu tiên trên bảng xếp hạng!": "You are the first one on the leaderboard!",
+  "Xung quanh bạn": "Around you",
+  "Các hạng tiếp theo": "Next places",
+  "Hạng của bạn: #{rank} / {total}": "Your rank: #{rank} / {total}",
+  "Chưa có thêm người chơi nào.": "There are no more players yet.",
+  "Chia sẻ thứ hạng": "Share your rank",
+  "Chinh phục bảng xếp hạng": "Conquering the leaderboard",
+  "Tôi đang xếp hạng #{rank} với {xp} XP trên Học cùng Phao! 🏆": "I'm ranked #{rank} with {xp} XP on Học cùng Phao! 🏆",
+  "Đã sao chép": "Copied",
+  "Sao chép": "Copy",
+  "Xem thêm": "See more",
   "Tham gia cùng chúng tôi": "Join with us",
   "Chào mừng trở lại": "Welcome back",
   "Học từ vựng, ngữ pháp và bốn kỹ năng nghe, nói, đọc, viết mỗi ngày. Tạo tài khoản để lưu tiến độ, nhận XP và lên cấp cùng bạn bè.": "Learn vocabulary, grammar and the four skills every day. Create an account to save your progress, earn XP and level up with friends.",

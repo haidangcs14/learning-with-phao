@@ -59,20 +59,45 @@ class XpService:
         rows = [r async for r in self.col.aggregate([
             {"$match": match},
             {"$group": {"_id": "$user_id", "xp": {"$sum": "$amount"}}},
-            {"$sort": {"xp": -1}}, {"$limit": limit + 20},  # a few extra rows: admin accounts are removed below
+            {"$sort": {"xp": -1, "_id": 1}}, {"$limit": limit + 20},  # equal XP: by user id (stable ranks); a few extra rows because admins are removed below
         ])]
-        oids = [o for o in (to_oid(r["_id"]) for r in rows) if o]
+        admins = await self._admin_ids()
+        rows = [r for r in rows if r["_id"] not in admins][:limit]  # admins don't play: not ranked
+        return await self._decorate([{**r, "rank": i + 1} for i, r in enumerate(rows)])
+
+    async def _admin_ids(self) -> set[str]:
+        return {str(u["_id"]) async for u in self.db["users"].find({"role": "admin"}, {"_id": 1})}
+
+    async def _decorate(self, ranked: list[dict]) -> list[dict]:
+        """[{rank, _id, xp}] -> rows with name, avatar and level."""
+        oids = [o for o in (to_oid(r["_id"]) for r in ranked) if o]
         users = {str(u["_id"]): u async for u in self.db["users"].find(
-            {"_id": {"$in": oids}}, {"username": 1, "full_name": 1, "avatar_url": 1, "role": 1})}
-        rows = [r for r in rows if users.get(r["_id"], {}).get("role") != "admin"][:limit]  # admins don't play: not ranked
+            {"_id": {"$in": oids}}, {"username": 1, "full_name": 1, "avatar_url": 1})}
         totals = {r["_id"]: r["xp"] async for r in self.col.aggregate([
-            {"$match": {"user_id": {"$in": [r["_id"] for r in rows]}}},
+            {"$match": {"user_id": {"$in": [r["_id"] for r in ranked]}}},
             {"$group": {"_id": "$user_id", "xp": {"$sum": "$amount"}}}])}
-        return [{"rank": i + 1, "user_id": r["_id"], "xp": r["xp"], "level": level_of(totals.get(r["_id"], r["xp"])),
+        return [{"rank": r["rank"], "user_id": r["_id"], "xp": r["xp"], "level": level_of(totals.get(r["_id"], r["xp"])),
                  "username": users.get(r["_id"], {}).get("username", "unknown"),
                  "full_name": users.get(r["_id"], {}).get("full_name", ""),
-                 "avatar_url": users.get(r["_id"], {}).get("avatar_url", "")}
-                for i, r in enumerate(rows)]
+                 "avatar_url": users.get(r["_id"], {}).get("avatar_url", "")} for r in ranked]
+
+    async def around(self, user_id: str, period: str) -> dict:
+        """Where the player stands: rank, the share of other players they are ahead of, and the players right above and below."""
+        start = period_start(period)
+        everyone = [r async for r in self.col.aggregate([
+            {"$match": {"created_at": {"$gte": start}} if start else {}},
+            {"$group": {"_id": "$user_id", "xp": {"$sum": "$amount"}}},
+            {"$sort": {"xp": -1, "_id": 1}}])]  # same order as board()
+        admins = await self._admin_ids()
+        rows = [r for r in everyone if r["_id"] not in admins]
+        mine = next((i for i, r in enumerate(rows) if r["_id"] == user_id), None)
+        if mine is None:  # no XP in this period yet
+            return {"rank": None, "xp": 0, "total_players": len(rows), "percentile": None, "neighbors": []}
+        behind = sum(1 for r in rows if r["xp"] < rows[mine]["xp"])
+        first = max(0, min(mine - 1, len(rows) - 3))  # three rows: the one above me, me, the one below (at the edges the window shifts)
+        window = [{**r, "rank": first + j + 1} for j, r in enumerate(rows[first:first + 3])]
+        return {"rank": mine + 1, "xp": rows[mine]["xp"], "total_players": len(rows), "neighbors": await self._decorate(window),
+                "percentile": round(behind / (len(rows) - 1) * 100) if len(rows) > 1 else None}
 
     async def summary(self, user_id: str) -> dict:
         by_source = {r["_id"]: r["xp"] async for r in self.col.aggregate([

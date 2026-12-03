@@ -16,6 +16,11 @@ async def leaderboard(period: Literal["daily", "weekly", "monthly", "all"] = "we
     return ApiResponse(data=await XpService(db).board(period, limit))
 
 
+@router.get("/around", response_model=ApiResponse)
+async def around_me(user: CurrentUser, period: Literal["daily", "weekly", "monthly", "all"] = "weekly", db=Depends(db_dependency)):
+    return ApiResponse(data=await XpService(db).around(user["id"], period))
+
+
 @router.get("/me", response_model=ApiResponse)
 async def my_xp(user: CurrentUser, db=Depends(db_dependency)):
     return ApiResponse(data=await XpService(db).summary(user["id"]))
